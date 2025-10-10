@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قَصيدَة الشّيطان</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+<style>
+body {
+    margin:0;
+    font-family:'Cairo',sans-serif;
+    background:black;
+    color:white;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.stars{position:fixed;width:100%;height:100%;z-index:0;}
+.star{position:absolute;width:2px;height:2px;background:#B22222;border-radius:50%;opacity:0.7;animation:twinkle 3s infinite alternate;}
+@keyframes twinkle{from{opacity:0.3;}to{opacity:1;}}
+.top-bar,.bottom-bar{position:fixed;width:100%;background:black;color:white;text-align:center;z-index:3;padding:10px 0;border-top:2px solid #B22222;border-bottom:2px solid #B22222;font-weight:700;}
+.top-bar{top:0;}
+.bottom-bar{bottom:0;}
+.container{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.frame{border:3px solid #B22222;border-radius:10px;padding:20px;width:380px;max-width:90%;background:black;box-shadow:0 0 12px #B22222;position:relative;margin-bottom:20px;text-align:center;}
+.frame h2{font-size:20px;margin-bottom:6px;font-weight:700;}
+.frame p, .frame input, .frame select, .poem-display p{font-size:16px;margin:4px 0;font-weight:700;}
+button{background:none;border:1px solid #B22222;color:white;font-family:'Cairo',sans-serif;padding:6px 16px;border-radius:6px;cursor:pointer;margin:4px;transition:0.3s;font-weight:700;}
+button:hover{background:#B22222;color:white;box-shadow:0 0 6px #B22222;}
+input,select{background:black;color:white;border:1px solid #B22222;border-radius:6px;padding:6px;margin-bottom:8px;text-align:center;width:80%;font-weight:700;}
+.signature{margin-top:8px;font-size:14px;color:#B22222;font-weight:700;}
+.poem-display{font-size:16px;line-height:1.5;text-align:center;color:white;max-width:90%;margin:auto;white-space:pre-line;direction:rtl;font-weight:700;}
+.game-title{border:2px solid #B22222;padding:10px 16px;margin-bottom:12px;border-radius:10px;background:black;display:inline-block;box-shadow:0 0 10px #B22222;font-size:28px;font-weight:700;}
+.player-name-display{font-weight:700;font-size:16px;margin-bottom:8px;color:white;}
+.heart{position:absolute;top:5px;right:5px;font-size:18px;color:#B22222;opacity:0;transition:0.4s;}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="top-bar">قَصيدَة الشّيطان</div>
+<div class="bottom-bar">صُنع مِن قبَل شَيطانَة بِشَعر قَصير</div>
+
+<div class="container">
+  <div id="frame" class="frame">
+    <div class="game-title">لعبة قَصيدَة الشّيطان</div>
+    <button id="startGameBtn">إبدأ اللّعب</button>
+  </div>
+</div>
+
+<script>
+const starsContainer=document.getElementById("stars");
+const rows=10, cols=15;
+for(let i=0;i<rows;i++){
+  for(let j=0;j<cols;j++){
+    const star=document.createElement('div');
+    star.className='star';
+    star.style.top=`${i*10 + Math.random()*5}%`;
+    star.style.left=`${j*7 + Math.random()*3}%`;
+    star.style.animationDuration=(Math.random()*3+2)+'s';
+    starsContainer.appendChild(star);
+  }
+}
+
+let answers=[],current=0,playerName="";
+let frame=document.getElementById("frame");
+
+const initialPoem = `شَيْطَانَةٌ بِشَعْرٍ قَصِيرٍ
+تَنْسَابُ بَيْنَ تَجَاعِيدِ الْوُجُودِ
+حَيْثُ تَتَفَتَّتُ الْأَكْوَانُ الصَّغِيرَةُ فِي أَعْمَاقِنَا
+هَمَسَاتُهَا
+تَشْطُرُ قَمَاشَ النَّفْسِ
+وَتَكْشِفُ الْفَرَاغَاتِ الْمُسْتَرَةَ بَيْنَ الْأَوْهَامِ وَالْوَاقِعِ
+هَلْ تَجْرُؤُ
+عَلَى اقْتِحَامِ جَحِيمِهَا
+لِتُوَاجِهَ مَا يَكْمُنُ فِي ظِلَالِ رُوحِكَ الْمَلْعُونَةِ؟`;
+
+const preQuestions = ["يَقولون الشّيطان إمرَأة فَاتنة.. هل تتَفِق؟"];
+
+const questions = [
+"تكبت ضعفك لتبدو صلبًا؟",
+"غضبك يسيطر على تصرفاتك أحيانًا؟",
+"تمنعت عن التعبير عن رغباتك لتبقى آمنًا؟",
+"شعرت أن قلبك صار ثقيلًا من التجارب؟",
+"تجاهلت رحمتك لتنجو؟",
+"ألمك علّمك أكثر من فرحك؟",
+"تشعر بالرضا عند مشاهدة فشل أحدهم؟",
+"تخاف مواجهة نفسك بالكامل؟",
+"شعرت أن مشاعرك تخونك؟",
+"كبت رغباتك يمنحك شعورًا بالسلام؟",
+"صمتك يحميك من الألم؟",
+"أحيانًا تكشف نفسك أكثر بالابتعاد عن نفسك؟",
+"كبت رغباتك يترك فراغًا داخليًا؟",
+"شعرت بأنك أصدق مع نفسك حين تكون وحيدًا؟",
+"يختبئ شعورك الحقيقي خلف وجه بلا حياة؟",
+"تهرب من نفسك لتبقى على قيد السيطرة؟",
+"ترى النهايات قبل أن تكتمل البداية حتى؟",
+"يسحبك صمتك إلى القَاع؟",
+"فعلت شيئا بكامل إرادتك و أنت تعلم أنه خطأ؟",
+"الحَقيقة تُخيفك؟",
+"تُحب البقاء وحيدا حتى لو تألمت؟",
+"ستموت من أجل من تحب؟",
+"جزء منك يستهين بالآخرين ليبقى عظيما؟",
+"المُتعة مقَابل النجاة؟",
+"استسلَمت لشَيطانك يوما؟"
+];
+
+const demons=[
+{ name:"شيطانك رجل أسمر", condition:(y,m,n)=>y>m && y>n, text:"هو الصمت الذي يقتل ببطء. لا يصرخ، لكنه يذكّرك بكل ما كُسر فيك.\nباردٌ كأنه نجا من الحريق، لكنه ما زال يحترق من الداخل.\nيبتسم لأن الألم صار عادته الوحيدة.", poem:"صَدَى الصَّمْتِ يُحْرِقُ الأَرْوَاحِ\فِي كُلِّ وَهْمٍ يَنْبِضُ الأَلَمُ\nوَلَا شَيْءَ يَعُودُ كَمَا كَان"},
+{ name:"شيطانك رجل أحمر", condition:(y,m,n)=>m>y && m>n, text:"يعيش على الغضب كأنه أكسجين. لا يحب… يستهلك.\nيُشعلك لتشعر أنك حيّ، ثم يتركك رمادًا تتنفس الدمار.\nكل حبٍّ عنده حرب، وكل خسارة ثأر مؤجل.", poem:"اللهِيبُ يَلْتَهِمُ الظِّلَالَ\nوَالْغَضَبُ يَحْرِقُ كُلَّ شَيْءٍ\nوَالْقَلْبُ يَتَوَهُّ بَيْنَ الرُّمَادِ"},
+{ name:"شيطانك رجل أشقر", condition:(y,m,n)=>y>n && y>m, text:"جميل بما يكفي ليخدعك، وخطير بما يكفي ليقنعك أنك بخير.\nيُغطي السم بالضوء، والخذلان بالابتسامة.\nهو أنت، حين تتظاهر بأنك على ما يرام.", poem:"خِدَاعُ الضَّوْءِ يُخْفِي الحَقِيقَةَ\nوَالِابْتِسَامَةُ تُخْفِي الأَلَمَ\nوَكُلُّ خُطْوَةٍ تُقَرِّبُكَ مِنَ السُّقُوطِ"},
+{ name:"شيطانك رجل رمادي", condition:(y,m,n)=>y>0 && m>0 && n===0, text:"عقلك سلاحك، لكنه أيضًا قفصك.\nتحلل مشاعرك حتى تختنق تحت ثقل الوعي.\nتظن أنك تسيطر، بينما أنت فقط تخاف أن تشعر.", poem:"العَقْلُ يَحْبِسُ الرُّوحَ\nوَالْخَوْفُ يُلاحِقُ كُلَّ شُعُورٍ\nوَلَا مَهْرَبَ مِنَ الْوَعْيِ"},
+{ name:"شيطانك رجل أسود", condition:(y,m,n)=>y===0 && m>0, text:"هو الظلام الذي لا يُرى، يختبئ بين تفاصيلك.\nيحميك من العالم لكنه يجعلك وحيدًا.\nقلبه صامت، لكنه يعرف كل ضعفك.", poem:"الظُّلْمَةُ تَسْكُنُ فِي الأَعْمَاقِ\nوَالصَّمْتُ يَحْمِلُ كُلَّ شَيْءٍ\nوَالْوَحْدَةُ أَبَدِيَّةٌ"},
+{ name:"شيطانك إمرَأة بشعر أسوَد قصير", condition:(y,m,n)=>y===questions.length, text:"لا تأتي لتغويك، بل لتعيد خلقك من رمادك..\nتسلبك الرحمة وتمنحك وعيًا جارحًا يراك كما يراك الظلام..\nحين تهمس، لا تدعوك للخطيئة بل للفهم، والفهم عندها لعنة..\nهي الصوت الذي يجعلك تبتسم وأنت تسقط، لأنك أدركت أخيرًا أن السقوط هو شكل آخر من السيادة.\nشيطانك هي بيرس.", poem:"لَا تَأْتِي لِتُغَوِّيَكَ بَلْ لِتُعِيدَ خَلْقَكَ\nتَسْلِبُ الرَّحْمَةَ وَتَمْنَحُ وَعْيًا جَارِحًا\nوَكُلُّ سُقُوطٍ هُوَ سَيْدَةٌ"},
+{ name:"ليس لديك شيطان", condition:(y,m,n)=>y===0 && m===0, text:"لأنك تعلمت أن تكون الهدوء بعد العاصفة.\nلم تهزم ظلك، بل احتويته حتى خضع لك.\nلكن احذر… السلام الطويل أيضًا نوعٌ من الموت.", poem:"السَّكِينَةُ تَسْكُنُ فِي الظِّلَالِ\nوَالْهُدُوءُ يَحْتَوِي كُلَّ جُرْحٍ\nوَالطُّمَأْنِينَةُ أَسْلِمُ مِنَ الْفَوَاجِعِ"}
+];
+
+// بدء اللعبة
+document.getElementById("startGameBtn").onclick = () => {
+  frame.innerHTML = `<p>${preQuestions[0]}</p><button id="maybeBtn">ربما</button>`;
+  document.getElementById("maybeBtn").onclick = () => {
+    frame.innerHTML = `<input id="playerNameInput" placeholder="أدخل اسمك"><button id="startQuestionsBtn">لنكتشف ذلك</button>`;
+    document.getElementById("startQuestionsBtn").onclick = () => {
+      playerName = document.getElementById("playerNameInput").value || "لاعب مجهول";
+      current=0; answers=[];
+      showQuestion();
+    }
+  }
+};
+
+function showQuestion() {
+  if(current>=questions.length){
+    showAnalysis();
+    return;
+  }
+  frame.innerHTML = `<div class="player-name-display">${playerName}</div>
+  <p>${questions[current]}</p>
+  <button onclick="answer('نعم')">نعم</button>
+  <button onclick="answer('لا')">لا</button>
+  <div class="heart" id="heart">❤</div>`;
+}
+
+function answer(ans) {
+  answers.push(ans);
+  current++;
+  const heart = document.getElementById("heart");
+  heart.style.opacity=1;
+  setTimeout(()=>heart.style.opacity=0,500);
+  showQuestion();
+}
+
+function showAnalysis() {
+  let y = answers.filter(a=>a==='نعم').length;
+  let m = answers.filter(a=>a==='لا').length;
+  let n = questions.length - y - m;
+  let selected = demons.find(d=>d.condition(y,m,n)) || demons[0];
+  frame.innerHTML = `<div class="player-name-display">${playerName}</div>
+  <h2>${selected.name}</h2>
+  <p>${selected.text}</p>
+  <button id="showPoemBtn">تفَضل قصِيدة شَيطانك</button>`;
+  document.getElementById("showPoemBtn").onclick = () => {
+    frame.innerHTML = `<div class="poem-display"><p>${selected.poem}</p></div>`;
+  }
+}
+</script>
+</body>
+</html>
